@@ -4,6 +4,22 @@
 
 RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the render window that your samples actually cover. It estimates **GPU sensor energy in watt-hours**, shows observed temperature and memory-pressure data, and keeps gaps visible. It does not collect sensors, start renders, control fans, or change macOS safeguards.
 
+**Example: one synthetic two-second capture, with and without an explicit temperature-quality cutoff.**
+
+| Same input | Original report | With `--gpu-temp-floor-c 10` |
+| --- | --- | --- |
+| Peak GPU temperature | 10 °C | Unknown (2 reported values excluded) |
+| GPU sensor energy, covered only | 0.0111 Wh (40 J) | 0.0111 Wh (40 J) |
+| Coverage | 100% | 100% |
+
+<img src="evidence/temperature-screened-1200.png" alt="Synthetic RenderReceipt: temperature not available, 0.0111 Wh measured-interval estimate, 100 percent coverage, and explicit exclusion note" width="700">
+
+[Original JSON](evidence/temperature-unscreened.json) • [Screened JSON](evidence/temperature-screened.json) • [Mobile screenshot](evidence/temperature-screened-390.png) • [Verification](VERIFICATION.md)
+
+**No-install demo:** [Download the source ZIP](https://github.com/gamail767yo-a11y/renderreceipt/archive/refs/heads/main.zip), unzip it, and open `evidence/temperature-screened.html` in a browser. No Swift, Mac, or sensor data required to view the bundled receipt.
+
+**Checked quickstart:** [GitHub Actions](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51008860337) passed `swift test` and the JSON/HTML demo commands on Linux and macOS runners. The fixture data is invented: it is not an Apple Silicon measurement and its cutoff is not a recommended device threshold.
+
 ## Try it from source
 
 Use [Swift 6.0 or newer](https://www.swift.org/install/) with Swift Package Manager. The source package targets macOS 13 or newer and supports Linux for offline analysis. Open the extracted source folder and run:
