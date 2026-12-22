@@ -1,5 +1,7 @@
 # RenderReceipt
 
+**[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/renderreceipt/releases/download/v0.2.0/renderreceipt-motion.mp4)**
+
 **Turn one local render's sensor samples into a report you can compare or share.**
 
 RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the render window that your samples actually cover. It estimates **GPU sensor energy in watt-hours**, shows observed temperature and memory-pressure data, and keeps gaps visible. It does not collect sensors, start renders, control fans, or change macOS safeguards.
