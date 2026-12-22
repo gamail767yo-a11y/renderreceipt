@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build and smoke-test a relocatable release archive on its actual CI runner.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Packaging failed at line $LINENO." >&2' ERR
 cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
@@ -21,10 +22,16 @@ mkdir -p "$stage" "$root/dist-release"
 swift build --scratch-path "$work/build" "${build_flags[@]}"
 bin_dir="$(swift build --scratch-path "$work/build" "${build_flags[@]}" --show-bin-path)"
 install -m 0755 "$bin_dir/render-receipt" "$stage/render-receipt"
-shopt -s nullglob
-bundles=("$bin_dir"/RenderReceipt_RenderReceiptCLI.resources "$bin_dir"/RenderReceipt_RenderReceiptCLI.bundle)
-test "${#bundles[@]}" -eq 1
-test -d "${bundles[0]}"
+bundles=()
+for candidate in "$bin_dir"/RenderReceipt_RenderReceiptCLI.resources "$bin_dir"/RenderReceipt_RenderReceiptCLI.bundle; do
+    if [ -d "$candidate" ]; then bundles+=("$candidate"); fi
+done
+if [ "${#bundles[@]}" -ne 1 ]; then
+    echo "Expected exactly one Swift package resource bundle." >&2
+    ls -la "$bin_dir" >&2
+    exit 1
+fi
+echo "Including Swift resource bundle: $(basename "${bundles[0]}")"
 mv "${bundles[0]}" "$stage/"
 cp LICENSE README.md VERIFICATION.md "$stage/"
 cp -R evidence fixtures "$stage/"
@@ -58,6 +65,7 @@ DOC
         otool -L "$stage/render-receipt"
     fi
 } > "$stage/BUILD-INFO.txt"
+echo "Smoke testing staged archive contents."
 test "$("$stage/render-receipt" --version)" = 'render-receipt 0.2.0'
 "$stage/render-receipt" --demo > "$stage/smoke-demo.json"
 "$stage/render-receipt" "$stage/fixtures/temperature-sentinel.ndjson" --gpu-temp-floor-c 10 > "$stage/smoke-screened.json"
@@ -68,6 +76,7 @@ mkdir "$work/extracted"
 tar -xzf "$root/dist-release/$name.tar.gz" -C "$work/extracted"
 extracted="$work/extracted/$name"
 # Test the exact archive after extraction (not just the build directory).
+echo "Smoke testing extracted archive."
 test "$("$extracted/render-receipt" --version)" = 'render-receipt 0.2.0'
 (
     cd "$extracted"
