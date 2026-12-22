@@ -1,0 +1,26 @@
+{
+  "attributed_to_process" : false,
+  "duration_ms" : 2000,
+  "energy" : {
+    "coverage_fraction" : 1,
+    "coverage_ms" : 2000,
+    "integrated_intervals" : 2,
+    "max_gap_ms" : 2000,
+    "skipped_gaps" : 0,
+    "skipped_missing" : 0,
+    "watt_hours" : 0.01111111111111111
+  },
+  "peak_gpu_temperature_c" : 10,
+  "peak_gpu_watts" : 30,
+  "pressure_counts" : {
+    "critical" : 1,
+    "normal" : 1,
+    "warning" : 1
+  },
+  "sample_count" : 3,
+  "schema_version" : 1,
+  "scope" : "system_gpu",
+  "swap_delta_bytes" : 128,
+  "temperature_basis" : "source_reported_gpu_sensor",
+  "time_basis" : "elapsed"
+}

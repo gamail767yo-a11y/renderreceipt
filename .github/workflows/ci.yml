@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift test
+      - run: swift run render-receipt --demo
+      - run: swift run render-receipt --demo --output html > receipt.html
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-trixie
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift test
+      - run: swift run render-receipt --demo
+      - run: swift run render-receipt --demo --output html > receipt.html

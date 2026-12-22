@@ -1,0 +1,4 @@
+{"schema_version":1,"format":"renderreceipt","render_start_ms":0,"render_end_ms":2000}
+{"at_ms":0,"gpu_watts":10,"gpu_temp_c":2.4,"memory_pressure":"normal","swap_bytes":0}
+{"at_ms":1000,"gpu_watts":20,"gpu_temp_c":10,"memory_pressure":"warning","swap_bytes":64}
+{"at_ms":2000,"gpu_watts":30,"gpu_temp_c":null,"memory_pressure":"critical","swap_bytes":128}
