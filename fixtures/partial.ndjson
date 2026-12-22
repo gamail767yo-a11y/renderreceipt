@@ -1,8 +1,0 @@
-{"schema_version":1,"format":"renderreceipt","render_start_ms":1000,"render_end_ms":9000}
-{"at_ms":0,"gpu_watts":10,"gpu_temp_c":99,"memory_pressure":"critical","swap_bytes":1024}
-{"at_ms":2000,"gpu_watts":30,"gpu_temp_c":66,"memory_pressure":"normal","swap_bytes":4096}
-{"at_ms":4000,"gpu_watts":50,"gpu_temp_c":72,"memory_pressure":"warning","swap_bytes":6144}
-{"at_ms":5000,"gpu_watts":null,"gpu_temp_c":70,"memory_pressure":"normal","swap_bytes":null}
-{"at_ms":6000,"gpu_watts":70,"gpu_temp_c":60,"memory_pressure":"normal","swap_bytes":8192}
-{"at_ms":9000,"gpu_watts":110,"gpu_temp_c":68,"memory_pressure":"warning","swap_bytes":9216}
-{"at_ms":10000,"gpu_watts":130,"gpu_temp_c":100,"memory_pressure":"critical","swap_bytes":123456}

@@ -1,7 +1,0 @@
-{"timestamp":"2026-12-20T00:00:00.000+00:00","gpu_power":10,"temp":{"gpu_temp_avg":99},"memory":{"pressure_level":2,"swap_usage":1024},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:02.000+00:00","gpu_power":30,"temp":{"gpu_temp_avg":66},"memory":{"pressure_level":0,"swap_usage":4096},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:04.000+00:00","gpu_power":50,"temp":{"gpu_temp_avg":72},"memory":{"pressure_level":1,"swap_usage":6144},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:05.000+00:00","gpu_power":null,"temp":{"gpu_temp_avg":70},"memory":{"pressure_level":0,"swap_usage":null},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:06.000+00:00","gpu_power":70,"temp":{"gpu_temp_avg":60},"memory":{"pressure_level":0,"swap_usage":8192},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:09.000+00:00","gpu_power":110,"temp":{"gpu_temp_avg":68},"memory":{"pressure_level":1,"swap_usage":9216},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}
-{"timestamp":"2026-12-20T00:00:10.000+00:00","gpu_power":130,"temp":{"gpu_temp_avg":100},"memory":{"pressure_level":2,"swap_usage":123456},"host_name":"SYNTHETIC_EXTRA_TEST_METADATA"}

@@ -1,9 +1,0 @@
-renderreceipt,1,1000,9000
-at_ms,gpu_watts,gpu_temp_c,memory_pressure,swap_bytes
-0,10,99,critical,1024
-2000,30,66,normal,4096
-4000,50,72,warning,6144
-5000,,70,normal,
-6000,70,60,normal,8192
-9000,110,68,warning,9216
-10000,130,100,critical,123456
