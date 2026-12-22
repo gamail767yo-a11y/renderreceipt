@@ -4,6 +4,8 @@
 
 RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the render window that your samples actually cover. It estimates **GPU sensor energy in watt-hours**, shows observed temperature and memory-pressure data, and keeps gaps visible. It does not collect sensors, start renders, control fans, or change macOS safeguards.
 
+[**View the synthetic receipt online — no installation**](https://gamail767yo-a11y.github.io/renderreceipt/).
+
 **Example: one synthetic two-second capture, with and without an explicit temperature-quality cutoff.**
 
 | Same input | Original report | With `--gpu-temp-floor-c 10` |
