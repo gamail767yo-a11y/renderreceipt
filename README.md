@@ -24,6 +24,17 @@ RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the re
 
 **Checked quickstart:** [GitHub Actions](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51008860337) passed `swift test` and the JSON/HTML demo commands on Linux and macOS runners. The fixture data is invented: it is not an Apple Silicon measurement and its cutoff is not a recommended device threshold.
 
+## Install on an Apple Silicon Mac
+
+On Apple Silicon with macOS 13 or newer, the [Homebrew formula](https://github.com/gamail767yo-a11y/homebrew-tap/blob/main/Formula/render-receipt.rb) installs the published binary and its resource bundle. The package name is `render-receipt`, with a hyphen:
+
+```sh
+brew install gamail767yo-a11y/tap/render-receipt
+render-receipt --demo --output json
+```
+
+The demo reads bundled synthetic data, not live sensors. For Linux or an Intel Mac, see the source build below; this formula is ARM-only.
+
 ## Try it from source
 
 Use [Swift 6.0 or newer](https://www.swift.org/install/) with Swift Package Manager. The source package targets macOS 13 or newer and supports Linux for offline analysis. Open the extracted source folder and run:
