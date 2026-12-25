@@ -8,6 +8,8 @@ RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the re
 
 [**View the synthetic receipt online — no installation**](https://gamail767yo-a11y.github.io/renderreceipt/).
 
+**[Download v0.2.0 (Linux x86-64 and macOS Apple Silicon)](https://github.com/gamail767yo-a11y/renderreceipt/releases/tag/v0.2.0)** · Includes verified SHA-256 files. Follow the release's checksum and extraction instructions, keep the resource bundle alongside the executable, then run `./render-receipt --demo` from the extracted directory. No Swift compiler is needed for these archives. macOS binary is not separately notarized; no Intel macOS or Windows binary is published.
+
 **Example: one synthetic two-second capture, with and without an explicit temperature-quality cutoff.**
 
 | Same input | Original report | With `--gpu-temp-floor-c 10` |
