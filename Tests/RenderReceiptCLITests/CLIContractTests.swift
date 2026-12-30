@@ -72,6 +72,18 @@ final class CLIContractTests: XCTestCase {
         try XCTUnwrap(report["energy"] as? [String: Any])
     }
 
+    func testVersionAndHelpIdentifyTheDevelopmentSource() throws {
+        let version = try run(["--version"])
+        let help = try run(["--help"])
+        XCTAssertEqual(version.status, 0)
+        XCTAssertEqual(help.status, 0)
+        XCTAssertEqual(String(decoding: version.stdout, as: UTF8.self), "render-receipt 0.3.0\n")
+        let usage = String(decoding: help.stdout, as: UTF8.self)
+        XCTAssertTrue(usage.contains("RenderReceipt 0.3.0"))
+        XCTAssertTrue(usage.contains("--coverage-breakdown"))
+        XCTAssertTrue(usage.contains("--sample-availability"))
+    }
+
     func testConsumerDemoProducesTheSameReceiptAsItsPackagedFixture() throws {
         let bundled = try run(["--demo"])
         let passed = try run([fixture("partial").path, "--format", "ndjson"])
