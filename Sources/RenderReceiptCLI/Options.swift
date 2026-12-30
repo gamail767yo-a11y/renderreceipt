@@ -34,6 +34,7 @@ struct Options: Equatable {
     var endMs: Int64?
     var gpuTempFloorC: Double?
     var includeCoverageBreakdown = false
+    var includeSampleAvailability = false
 
     static func parse(_ args: [String]) throws -> Mode {
         if args == ["--help"] || args == ["-h"] { return .help }
@@ -54,6 +55,11 @@ struct Options: Equatable {
             guard seen.insert(flag).inserted else { throw CLIError.usage }
             if flag == "--coverage-breakdown" {
                 result.includeCoverageBreakdown = true
+                i += 1
+                continue
+            }
+            if flag == "--sample-availability" {
+                result.includeSampleAvailability = true
                 i += 1
                 continue
             }

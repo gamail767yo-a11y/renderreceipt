@@ -9,14 +9,15 @@ import Glibc
 private let version = "0.2.0"
 private let help = """
 RenderReceipt \(version)
-Usage: render-receipt <CAPTURE|-> [--format ndjson|csv|macmon-pipe] [--output json|html] [--max-gap-ms N] [--gpu-temp-floor-c C] [--coverage-breakdown]
-       render-receipt --demo [--output json|html] [--max-gap-ms N] [--gpu-temp-floor-c C] [--coverage-breakdown]
+Usage: render-receipt <CAPTURE|-> [--format ndjson|csv|macmon-pipe] [--output json|html] [--max-gap-ms N] [--gpu-temp-floor-c C] [--coverage-breakdown] [--sample-availability]
+       render-receipt --demo [--output json|html] [--max-gap-ms N] [--gpu-temp-floor-c C] [--coverage-breakdown] [--sample-availability]
 
 Macmon import also requires --render-start-ms N and --render-end-ms N (source epoch milliseconds).
 Optional --gpu-temp-floor-c excludes present in-window GPU temperature samples at or below C,
 counts exclusions, and leaves energy and other measurements unchanged. Default: no screening.
 Optional --coverage-breakdown adds elapsed durations for integrated, long-gap, missing-power
 and unbracketed edge time without changing the existing energy estimate or default report.
+Optional --sample-availability adds present/missing in-window observation counts per metric.
 Reports use only an explicit sample file, stdin, or the bundled synthetic demo. No sensors are polled.
 Exit codes: 0 receipt generated, 2 invalid input or failure. Coverage describes measured input, not process attribution.
 
@@ -78,7 +79,8 @@ enum RenderReceiptApp {
         }
         let receipt = try ReceiptAnalyzer.analyze(
             capture, maxGapMs: options.maxGapMs, gpuTempFloorC: options.gpuTempFloorC,
-            includeCoverageBreakdown: options.includeCoverageBreakdown
+            includeCoverageBreakdown: options.includeCoverageBreakdown,
+            includeSampleAvailability: options.includeSampleAvailability
         )
         var output = switch options.output {
         case .json: try ReceiptReport.json(receipt)

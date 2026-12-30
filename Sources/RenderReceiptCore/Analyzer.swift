@@ -32,7 +32,8 @@ public enum ReceiptAnalyzer {
     /// This is not a process energy or thermal-hotspot measurement.
     public static func analyze(_ capture: Capture, maxGapMs: Int64 = 2_000,
                                gpuTempFloorC: Double? = nil,
-                               includeCoverageBreakdown: Bool = false) throws -> Receipt {
+                               includeCoverageBreakdown: Bool = false,
+                               includeSampleAvailability: Bool = false) throws -> Receipt {
         let start = capture.startMs
         let end = capture.endMs
         guard start >= 0, end > start else { throw AnalysisError.invalidWindow }
@@ -42,6 +43,7 @@ public enum ReceiptAnalyzer {
             throw AnalysisError.invalidTemperatureFloor
         }
 
+        var observedWatts = 0
         var observedTemperatures = 0
         var excludedTemperatures = 0
         var previousTime: Int64?
@@ -74,6 +76,7 @@ public enum ReceiptAnalyzer {
 
             sampleCount += 1
             if let watts = sample.gpuWatts {
+                observedWatts += 1
                 peakGPUWatts = peakGPUWatts.map { max($0, watts) } ?? watts
             }
             if let temp = sample.gpuTempC {
@@ -154,6 +157,9 @@ public enum ReceiptAnalyzer {
         } else {
             delta = nil
         }
+        func availability(_ present: Int) -> MetricAvailability {
+            MetricAvailability(presentSamples: present, missingSamples: sampleCount - present)
+        }
         return Receipt(
             durationMs: durationMs,
             sampleCount: sampleCount,
@@ -179,6 +185,13 @@ public enum ReceiptAnalyzer {
             coverageBreakdown: includeCoverageBreakdown ? CoverageBreakdown(
                 integratedMs: coveredMs, longGapMs: longGapMs, missingPowerMs: missingPowerMs,
                 uncoveredEdgeMs: durationMs - coveredMs - longGapMs - missingPowerMs
+            ) : nil,
+            sampleAvailability: includeSampleAvailability ? SampleAvailability(
+                gpuWatts: availability(observedWatts),
+                gpuTemperature: availability(observedTemperatures),
+                memoryPressure: availability(normal + warning + critical),
+                swapBytes: availability(observedSwaps),
+                temperatureExcludedSamples: gpuTempFloorC.map { _ in excludedTemperatures }
             ) : nil
         )
     }
