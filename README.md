@@ -24,6 +24,8 @@ RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the re
 
 **Checked quickstart:** [GitHub Actions](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51008860337) passed `swift test` and the JSON/HTML demo commands on Linux and macOS runners. The fixture data is invented: it is not an Apple Silicon measurement and its cutoff is not a recommended device threshold.
 
+[Worked example: The temperature disappeared; the energy reading didn’t](docs/field-note.md)
+
 ## Try it from source
 
 Use [Swift 6.0 or newer](https://www.swift.org/install/) with Swift Package Manager. The source package targets macOS 13 or newer and supports Linux for offline analysis. Open the extracted source folder and run:
