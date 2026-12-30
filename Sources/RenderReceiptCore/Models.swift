@@ -89,6 +89,21 @@ public struct TemperatureScreen: Equatable, Sendable {
     }
 }
 
+/// Disjoint elapsed durations within the selected window, not a timeline or a safety score.
+public struct CoverageBreakdown: Equatable, Sendable {
+    public let integratedMs: Int64
+    public let longGapMs: Int64
+    public let missingPowerMs: Int64
+    public let uncoveredEdgeMs: Int64
+
+    public init(integratedMs: Int64, longGapMs: Int64, missingPowerMs: Int64, uncoveredEdgeMs: Int64) {
+        self.integratedMs = integratedMs
+        self.longGapMs = longGapMs
+        self.missingPowerMs = missingPowerMs
+        self.uncoveredEdgeMs = uncoveredEdgeMs
+    }
+}
+
 public struct Receipt: Equatable, Sendable {
     public let durationMs: Int64
     public let sampleCount: Int
@@ -98,6 +113,7 @@ public struct Receipt: Equatable, Sendable {
     public let pressureCounts: PressureCounts
     public let energy: EnergySummary
     public let temperatureScreen: TemperatureScreen?
+    public let coverageBreakdown: CoverageBreakdown?
 
     public init(
         durationMs: Int64,
@@ -107,7 +123,8 @@ public struct Receipt: Equatable, Sendable {
         swapDeltaBytes: Int64?,
         pressureCounts: PressureCounts,
         energy: EnergySummary,
-        temperatureScreen: TemperatureScreen? = nil
+        temperatureScreen: TemperatureScreen? = nil,
+        coverageBreakdown: CoverageBreakdown? = nil
     ) {
         self.durationMs = durationMs
         self.sampleCount = sampleCount
@@ -117,5 +134,6 @@ public struct Receipt: Equatable, Sendable {
         self.pressureCounts = pressureCounts
         self.energy = energy
         self.temperatureScreen = temperatureScreen
+        self.coverageBreakdown = coverageBreakdown
     }
 }
