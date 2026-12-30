@@ -10,10 +10,15 @@ numbers are invented so the report can be checked by hand.
   At the default 2 s maximum gap, 3 of 8 seconds are covered and estimated
   energy for that coverage is **105 J** (0.02917 Wh).
 - `partial.csv`: the same partial capture encoded in the normalized CSV schema.
+  At a 3 s maximum gap, both formats also cover 6 of 8 seconds and estimate
+  **375 J** (0.10417 Wh).
 - `full.ndjson`: both accepted pairs are clipped at the window start or
   end. 15 J plus 25 J covers the 2 s window, totaling **40 J** (0.01111 Wh).
 - `unavailable.ndjson`: no complete power interval is available. Energy
   must be unavailable, not zero. The in-window temperature is still reported.
+- `unavailable.csv`: the same unavailable capture; blank power and swap cells
+  remain unknown. `swift test` compares the entire CSV/NDJSON JSON receipts for
+  both pairs, including coverage in milliseconds and energy in watt-hours.
 - `macmon-partial.ndjson`: the same partial data in the published macmon
   field format, with synthetic absolute timestamps. Bounds
   `1797724801000` and `1797724809000` reproduce the normalized partial receipt.
