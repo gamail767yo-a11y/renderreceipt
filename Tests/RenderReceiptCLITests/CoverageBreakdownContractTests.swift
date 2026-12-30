@@ -128,4 +128,54 @@ final class CoverageBreakdownContractTests: XCTestCase {
         XCTAssertTrue(after.contains("Content-Security-Policy"))
         XCTAssertFalse(after.contains("<script"))
     }
+
+    func testSampleAvailabilityFlagDoesNotChangeDefaultReportOrCoverageBreakdown() throws {
+        let args = ["--demo", "--coverage-breakdown"]
+        let before = try json(run(args))
+        var expanded = try json(run(args + ["--sample-availability"]))
+        XCTAssertNil(before["sample_availability"])
+        let counts = try XCTUnwrap(expanded.removeValue(forKey: "sample_availability") as? [String: Any])
+        XCTAssertEqual(counts["gpu_watts"] as? [String: Int], ["present_samples": 4, "missing_samples": 1])
+        XCTAssertEqual(counts["gpu_temperature_c"] as? [String: Int], ["present_samples": 5, "missing_samples": 0])
+        XCTAssertEqual(counts["memory_pressure"] as? [String: Int], ["present_samples": 5, "missing_samples": 0])
+        XCTAssertEqual(counts["swap_bytes"] as? [String: Int], ["present_samples": 4, "missing_samples": 1])
+        XCTAssertNil(counts["temperature_excluded_samples"])
+        XCTAssertEqual(try JSONSerialization.data(withJSONObject: before, options: [.sortedKeys]),
+                       try JSONSerialization.data(withJSONObject: expanded, options: [.sortedKeys]))
+        let duplicate = try run(["--demo", "--sample-availability", "--sample-availability"])
+        XCTAssertEqual(duplicate.status, 2)
+        XCTAssertTrue(duplicate.data.isEmpty)
+    }
+
+    func testSampleAvailabilityDistinguishesZeroMissingAndScreenedTemperatures() throws {
+        let capture = """
+        {"schema_version":1,"format":"renderreceipt","render_start_ms":0,"render_end_ms":2000}
+        {"at_ms":0,"gpu_watts":0,"gpu_temp_c":0,"memory_pressure":"normal","swap_bytes":0}
+        {"at_ms":1000,"gpu_watts":20,"gpu_temp_c":72}
+        {"at_ms":2000,"gpu_watts":null,"gpu_temp_c":null,"swap_bytes":64}
+        """ + "\n"
+        let args = ["-", "--gpu-temp-floor-c", "10"]
+        let plain = try json(run(args, input: capture))
+        var expanded = try json(run(args + ["--sample-availability"], input: capture))
+        let counts = try XCTUnwrap(expanded.removeValue(forKey: "sample_availability") as? [String: Any])
+        XCTAssertEqual(counts["gpu_watts"] as? [String: Int], ["present_samples": 2, "missing_samples": 1])
+        XCTAssertEqual(counts["gpu_temperature_c"] as? [String: Int], ["present_samples": 2, "missing_samples": 1])
+        XCTAssertEqual(counts["memory_pressure"] as? [String: Int], ["present_samples": 1, "missing_samples": 2])
+        XCTAssertEqual(counts["swap_bytes"] as? [String: Int], ["present_samples": 2, "missing_samples": 1])
+        XCTAssertEqual(counts["temperature_excluded_samples"] as? Int, 1)
+        XCTAssertEqual(try JSONSerialization.data(withJSONObject: plain, options: [.sortedKeys]),
+                       try JSONSerialization.data(withJSONObject: expanded, options: [.sortedKeys]))
+        let ordinaryHTML = try run(args + ["--output", "html"], input: capture)
+        let newHTML = try run(args + ["--output", "html", "--sample-availability"], input: capture)
+        XCTAssertEqual(newHTML.status, 0)
+        let html = String(decoding: newHTML.data, as: UTF8.self)
+        XCTAssertFalse(String(decoding: ordinaryHTML.data, as: UTF8.self).contains("In-window sample availability"))
+        XCTAssertTrue(html.contains("In-window sample availability"))
+        XCTAssertTrue(html.contains("<dt>GPU temperature</dt><dd>2 present / 1 missing</dd>"))
+        XCTAssertTrue(html.contains("excluded 1 of the present temperature samples"))
+        XCTAssertTrue(html.contains("not duration coverage"))
+        XCTAssertTrue(html.contains("Content-Security-Policy"))
+        XCTAssertFalse(html.contains("<script"))
+    }
+
 }
