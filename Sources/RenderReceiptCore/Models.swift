@@ -104,6 +104,36 @@ public struct CoverageBreakdown: Equatable, Sendable {
     }
 }
 
+/// Counts of in-window observations, not elapsed sensor coverage.
+public struct MetricAvailability: Equatable, Sendable {
+    public let presentSamples: Int
+    public let missingSamples: Int
+
+    public init(presentSamples: Int, missingSamples: Int) {
+        self.presentSamples = presentSamples
+        self.missingSamples = missingSamples
+    }
+}
+
+public struct SampleAvailability: Equatable, Sendable {
+    public let gpuWatts: MetricAvailability
+    public let gpuTemperature: MetricAvailability
+    public let memoryPressure: MetricAvailability
+    public let swapBytes: MetricAvailability
+    /// A subset of present temperature samples; nil when no cutoff was requested.
+    public let temperatureExcludedSamples: Int?
+
+    public init(gpuWatts: MetricAvailability, gpuTemperature: MetricAvailability,
+                memoryPressure: MetricAvailability, swapBytes: MetricAvailability,
+                temperatureExcludedSamples: Int? = nil) {
+        self.gpuWatts = gpuWatts
+        self.gpuTemperature = gpuTemperature
+        self.memoryPressure = memoryPressure
+        self.swapBytes = swapBytes
+        self.temperatureExcludedSamples = temperatureExcludedSamples
+    }
+}
+
 public struct Receipt: Equatable, Sendable {
     public let durationMs: Int64
     public let sampleCount: Int
@@ -114,6 +144,7 @@ public struct Receipt: Equatable, Sendable {
     public let energy: EnergySummary
     public let temperatureScreen: TemperatureScreen?
     public let coverageBreakdown: CoverageBreakdown?
+    public let sampleAvailability: SampleAvailability?
 
     public init(
         durationMs: Int64,
@@ -124,7 +155,8 @@ public struct Receipt: Equatable, Sendable {
         pressureCounts: PressureCounts,
         energy: EnergySummary,
         temperatureScreen: TemperatureScreen? = nil,
-        coverageBreakdown: CoverageBreakdown? = nil
+        coverageBreakdown: CoverageBreakdown? = nil,
+        sampleAvailability: SampleAvailability? = nil
     ) {
         self.durationMs = durationMs
         self.sampleCount = sampleCount
@@ -135,5 +167,6 @@ public struct Receipt: Equatable, Sendable {
         self.energy = energy
         self.temperatureScreen = temperatureScreen
         self.coverageBreakdown = coverageBreakdown
+        self.sampleAvailability = sampleAvailability
     }
 }
