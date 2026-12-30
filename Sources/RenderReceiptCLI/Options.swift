@@ -33,6 +33,7 @@ struct Options: Equatable {
     var startMs: Int64?
     var endMs: Int64?
     var gpuTempFloorC: Double?
+    var includeCoverageBreakdown = false
 
     static func parse(_ args: [String]) throws -> Mode {
         if args == ["--help"] || args == ["-h"] { return .help }
@@ -50,7 +51,13 @@ struct Options: Equatable {
         var i = 1
         while i < args.count {
             let flag = args[i]
-            guard i + 1 < args.count, seen.insert(flag).inserted else { throw CLIError.usage }
+            guard seen.insert(flag).inserted else { throw CLIError.usage }
+            if flag == "--coverage-breakdown" {
+                result.includeCoverageBreakdown = true
+                i += 1
+                continue
+            }
+            guard i + 1 < args.count else { throw CLIError.usage }
             let value = args[i + 1]
             switch flag {
             case "--format":
