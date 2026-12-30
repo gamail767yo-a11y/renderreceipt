@@ -6,7 +6,7 @@ import Darwin
 import Glibc
 #endif
 
-private let version = "0.2.0"
+private let version = "0.3.0"
 private let help = """
 RenderReceipt \(version)
 Usage: render-receipt <CAPTURE|-> [--format ndjson|csv|macmon-pipe] [--output json|html] [--max-gap-ms N] [--gpu-temp-floor-c C] [--coverage-breakdown] [--sample-availability]

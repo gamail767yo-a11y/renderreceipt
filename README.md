@@ -106,6 +106,8 @@ The analyzer integrates only adjacent pairs with both power readings present and
 
 ## Development
 
+The source version is **0.3.0 (unreleased)**. The [published v0.2.0 release](https://github.com/gamail767yo-a11y/renderreceipt/releases/tag/v0.2.0) remains unchanged; it predates the new optional coverage-breakdown and sample-availability flags. Development CI archives are not formal releases. See the [unreleased changes](CHANGELOG.md) and the two flag guides ([elapsed coverage](docs/coverage-breakdown.md), [sample availability](docs/sample-availability.md)).
+
 ```sh
 swift test
 ```
