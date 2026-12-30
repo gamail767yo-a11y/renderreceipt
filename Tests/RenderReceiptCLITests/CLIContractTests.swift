@@ -89,6 +89,39 @@ final class CLIContractTests: XCTestCase {
         XCTAssertFalse(String(decoding: fromFile.stdout, as: UTF8.self).contains(fixture("full").path))
     }
 
+    func testEquivalentCSVAndNDJSONReportsAcrossCoverageAndMissingReadings() throws {
+        let cases: [(String, String, Int, Double?)] = [
+            ("partial", "2000", 3000, 105.0),
+            ("partial", "3000", 6000, 375.0),
+            ("unavailable", "2000", 0, nil)
+        ]
+        for (name, gap, coveredMs, joules) in cases {
+            let ndjson = fixture(name)
+            let csv = ndjson.deletingPathExtension().appendingPathExtension("csv")
+            let original = try run([ndjson.path, "--format", "ndjson", "--max-gap-ms", gap])
+            let converted = try run([csv.path, "--format", "csv", "--max-gap-ms", gap])
+            let originalReport = try json(original)
+            let convertedReport = try json(converted)
+            XCTAssertEqual(original.stdout, converted.stdout, "\(name) / gap \(gap)")
+            for report in [originalReport, convertedReport] {
+                let measurement = try energy(report)
+                XCTAssertEqual(measurement["coverage_ms"] as? Int, coveredMs)
+                let duration = try XCTUnwrap(report["duration_ms"] as? Int)
+                XCTAssertEqual(try XCTUnwrap(measurement["coverage_fraction"] as? Double),
+                               Double(coveredMs) / Double(duration), accuracy: 1e-10)
+                if let joules {
+                    XCTAssertEqual(try XCTUnwrap(measurement["watt_hours"] as? Double),
+                                   joules / 3600.0, accuracy: 1e-10)
+                } else {
+                    XCTAssertTrue(measurement["watt_hours"] is NSNull)
+                    XCTAssertTrue(report["peak_gpu_watts"] is NSNull)
+                    XCTAssertTrue(report["swap_delta_bytes"] is NSNull)
+                    XCTAssertEqual(report["peak_gpu_temperature_c"] as? Double, 72)
+                }
+            }
+        }
+    }
+
     func testMacmonInputAndNormalizedInputHaveSameReceipt() throws {
         let machine = try run([fixture("macmon-partial").path, "--format", "macmon-pipe",
                                "--render-start-ms", "1797724801000", "--render-end-ms", "1797724809000"])
