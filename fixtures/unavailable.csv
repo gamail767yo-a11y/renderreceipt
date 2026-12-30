@@ -1,0 +1,5 @@
+renderreceipt,1,1000,2000
+at_ms,gpu_watts,gpu_temp_c,memory_pressure,swap_bytes
+0,10,90,warning,
+1500,,72,normal,512
+3000,30,95,critical,
