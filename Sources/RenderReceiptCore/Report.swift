@@ -34,6 +34,14 @@ public enum ReceiptReport {
             ],
             "energy": energyRecord,
         ]
+        if let breakdown = receipt.coverageBreakdown {
+            object["coverage_breakdown"] = [
+                "integrated_ms": breakdown.integratedMs,
+                "long_gap_ms": breakdown.longGapMs,
+                "missing_power_ms": breakdown.missingPowerMs,
+                "uncovered_edge_ms": breakdown.uncoveredEdgeMs,
+            ]
+        }
         if let screen = receipt.temperatureScreen, let floor = finite(screen.floorC) {
             object["temperature_screen"] = [
                 "exclude_at_or_below_c": floor,
@@ -63,6 +71,18 @@ public enum ReceiptReport {
             finite(screen.floorC).map { floor in
                 "<p class=\"fine note\"><strong>Temperature screening:</strong> excluded \(screen.excludedSamples) of \(screen.observedSamples) present in-window readings at or below \(escaped(String(floor))) °C. Power and energy were not screened.</p>"
             }
+        } ?? ""
+        let coverageBreakdown = receipt.coverageBreakdown.map { breakdown in
+            """
+            <h3>Elapsed coverage breakdown</h3>
+            <p class="fine">Disjoint elapsed milliseconds within the window; a long gap takes precedence over missing power. Uncovered edges lack an adjacent sample pair. This is system GPU sensor coverage, not time spent rendering or a safety score.</p>
+            <dl aria-label="Elapsed coverage breakdown">
+              <div class="stat"><dt>Integrated</dt><dd>\(breakdown.integratedMs) ms</dd></div>
+              <div class="stat"><dt>Long gaps</dt><dd>\(breakdown.longGapMs) ms</dd></div>
+              <div class="stat"><dt>Missing power</dt><dd>\(breakdown.missingPowerMs) ms</dd></div>
+              <div class="stat"><dt>Uncovered edges</dt><dd>\(breakdown.uncoveredEdgeMs) ms</dd></div>
+            </dl>
+            """
         } ?? ""
         let cards = [
             card("Peak GPU power", power, "Highest reported system GPU sample; not total machine draw."),
@@ -121,7 +141,7 @@ public enum ReceiptReport {
             <div class="stat"><dt>Skipped for long gaps</dt><dd>\(energy.skippedGaps)</dd></div>
             <div class="stat"><dt>Skipped for missing power</dt><dd>\(energy.skippedMissing)</dd></div>
             <div class="stat"><dt>Maximum allowed gap</dt><dd>\(duration(energy.maxGapMs))</dd></div>
-          </dl>
+          </dl>\(coverageBreakdown)
         </section>
         <section class="pane" aria-labelledby="pressure">
           <h2 id="pressure">System memory pressure</h2>
