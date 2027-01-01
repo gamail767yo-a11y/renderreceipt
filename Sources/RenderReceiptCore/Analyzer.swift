@@ -31,7 +31,9 @@ public enum ReceiptAnalyzer {
     /// Real power between samples may differ; uncovered intervals contribute no estimate.
     /// This is not a process energy or thermal-hotspot measurement.
     public static func analyze(_ capture: Capture, maxGapMs: Int64 = 2_000,
-                               gpuTempFloorC: Double? = nil) throws -> Receipt {
+                               gpuTempFloorC: Double? = nil,
+                               includeCoverageBreakdown: Bool = false,
+                               includeSampleAvailability: Bool = false) throws -> Receipt {
         let start = capture.startMs
         let end = capture.endMs
         guard start >= 0, end > start else { throw AnalysisError.invalidWindow }
@@ -41,6 +43,7 @@ public enum ReceiptAnalyzer {
             throw AnalysisError.invalidTemperatureFloor
         }
 
+        var observedWatts = 0
         var observedTemperatures = 0
         var excludedTemperatures = 0
         var previousTime: Int64?
@@ -73,6 +76,7 @@ public enum ReceiptAnalyzer {
 
             sampleCount += 1
             if let watts = sample.gpuWatts {
+                observedWatts += 1
                 peakGPUWatts = peakGPUWatts.map { max($0, watts) } ?? watts
             }
             if let temp = sample.gpuTempC {
@@ -99,6 +103,8 @@ public enum ReceiptAnalyzer {
 
         let durationMs = end - start
         var coveredMs: Int64 = 0
+        var longGapMs: Int64 = 0
+        var missingPowerMs: Int64 = 0
         var intervals = 0
         var gaps = 0
         var missing = 0
@@ -111,13 +117,16 @@ public enum ReceiptAnalyzer {
             guard clipEnd > clipStart else { continue }
 
             let gapMs = right.atMs - left.atMs
+            let clippedMs = clipEnd - clipStart
             guard gapMs <= maxGapMs else {
                 // Keep interval reasons disjoint when a long gap also lacks power.
                 gaps += 1
+                longGapMs += clippedMs
                 continue
             }
             guard let leftWatts = left.gpuWatts, let rightWatts = right.gpuWatts else {
                 missing += 1
+                missingPowerMs += clippedMs
                 continue
             }
 
@@ -129,7 +138,6 @@ public enum ReceiptAnalyzer {
                 let rightWeight = Double(time - left.atMs) / whole
                 return leftWatts * leftWeight + rightWatts * rightWeight
             }
-            let clippedMs = clipEnd - clipStart
             let averageWatts = power(at: clipStart) * 0.5 + power(at: clipEnd) * 0.5
             let candidate = averageWatts * (Double(clippedMs) / 3_600_000.0)
             let adjusted = candidate - compensation
@@ -149,6 +157,9 @@ public enum ReceiptAnalyzer {
         } else {
             delta = nil
         }
+        func availability(_ present: Int) -> MetricAvailability {
+            MetricAvailability(presentSamples: present, missingSamples: sampleCount - present)
+        }
         return Receipt(
             durationMs: durationMs,
             sampleCount: sampleCount,
@@ -167,7 +178,21 @@ public enum ReceiptAnalyzer {
             ),
             temperatureScreen: gpuTempFloorC.map { TemperatureScreen(
                 floorC: $0, observedSamples: observedTemperatures, excludedSamples: excludedTemperatures
-            ) }
+            ) },
+            // Every intersecting adjacent pair belongs to exactly one category.
+            // Subtracting their disjoint clipped lengths leaves only unbracketed time,
+            // including the entire window when there are fewer than two samples.
+            coverageBreakdown: includeCoverageBreakdown ? CoverageBreakdown(
+                integratedMs: coveredMs, longGapMs: longGapMs, missingPowerMs: missingPowerMs,
+                uncoveredEdgeMs: durationMs - coveredMs - longGapMs - missingPowerMs
+            ) : nil,
+            sampleAvailability: includeSampleAvailability ? SampleAvailability(
+                gpuWatts: availability(observedWatts),
+                gpuTemperature: availability(observedTemperatures),
+                memoryPressure: availability(normal + warning + critical),
+                swapBytes: availability(observedSwaps),
+                temperatureExcludedSamples: gpuTempFloorC.map { _ in excludedTemperatures }
+            ) : nil
         )
     }
 }

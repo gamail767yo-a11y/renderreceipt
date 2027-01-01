@@ -34,6 +34,29 @@ public enum ReceiptReport {
             ],
             "energy": energyRecord,
         ]
+        if let breakdown = receipt.coverageBreakdown {
+            object["coverage_breakdown"] = [
+                "integrated_ms": breakdown.integratedMs,
+                "long_gap_ms": breakdown.longGapMs,
+                "missing_power_ms": breakdown.missingPowerMs,
+                "uncovered_edge_ms": breakdown.uncoveredEdgeMs,
+            ]
+        }
+        if let availability = receipt.sampleAvailability {
+            func counts(_ metric: MetricAvailability) -> [String: Int] {
+                ["present_samples": metric.presentSamples, "missing_samples": metric.missingSamples]
+            }
+            var values: [String: Any] = [
+                "gpu_watts": counts(availability.gpuWatts),
+                "gpu_temperature_c": counts(availability.gpuTemperature),
+                "memory_pressure": counts(availability.memoryPressure),
+                "swap_bytes": counts(availability.swapBytes),
+            ]
+            if let excluded = availability.temperatureExcludedSamples {
+                values["temperature_excluded_samples"] = excluded
+            }
+            object["sample_availability"] = values
+        }
         if let screen = receipt.temperatureScreen, let floor = finite(screen.floorC) {
             object["temperature_screen"] = [
                 "exclude_at_or_below_c": floor,
@@ -63,6 +86,36 @@ public enum ReceiptReport {
             finite(screen.floorC).map { floor in
                 "<p class=\"fine note\"><strong>Temperature screening:</strong> excluded \(screen.excludedSamples) of \(screen.observedSamples) present in-window readings at or below \(escaped(String(floor))) °C. Power and energy were not screened.</p>"
             }
+        } ?? ""
+        let coverageBreakdown = receipt.coverageBreakdown.map { breakdown in
+            """
+            <h3>Elapsed coverage breakdown</h3>
+            <p class="fine">Disjoint elapsed milliseconds within the window; a long gap takes precedence over missing power. Uncovered edges lack an adjacent sample pair. This is system GPU sensor coverage, not time spent rendering or a safety score.</p>
+            <dl aria-label="Elapsed coverage breakdown">
+              <div class="stat"><dt>Integrated</dt><dd>\(breakdown.integratedMs) ms</dd></div>
+              <div class="stat"><dt>Long gaps</dt><dd>\(breakdown.longGapMs) ms</dd></div>
+              <div class="stat"><dt>Missing power</dt><dd>\(breakdown.missingPowerMs) ms</dd></div>
+              <div class="stat"><dt>Uncovered edges</dt><dd>\(breakdown.uncoveredEdgeMs) ms</dd></div>
+            </dl>
+            """
+        } ?? ""
+        let sampleAvailability = receipt.sampleAvailability.map { availability in
+            let excluded = availability.temperatureExcludedSamples.map {
+                "<p class=\"fine\">Temperature screening excluded \($0) of the present temperature samples. Exclusions are not missing readings.</p>"
+            } ?? ""
+            return """
+            <section class="pane" aria-labelledby="sample-availability">
+              <h2 id="sample-availability">In-window sample availability</h2>
+              <p class="fine">Counts of recorded observations, not duration coverage or a hardware assessment. An explicit zero is a present value, and unavailable readings stay unknown.</p>
+              <dl>
+                <div class="stat"><dt>GPU power</dt><dd>\(availability.gpuWatts.presentSamples) present / \(availability.gpuWatts.missingSamples) missing</dd></div>
+                <div class="stat"><dt>GPU temperature</dt><dd>\(availability.gpuTemperature.presentSamples) present / \(availability.gpuTemperature.missingSamples) missing</dd></div>
+                <div class="stat"><dt>Memory pressure</dt><dd>\(availability.memoryPressure.presentSamples) present / \(availability.memoryPressure.missingSamples) missing</dd></div>
+                <div class="stat"><dt>Swap usage</dt><dd>\(availability.swapBytes.presentSamples) present / \(availability.swapBytes.missingSamples) missing</dd></div>
+              </dl>
+              \(excluded)
+            </section>
+            """
         } ?? ""
         let cards = [
             card("Peak GPU power", power, "Highest reported system GPU sample; not total machine draw."),
@@ -121,7 +174,7 @@ public enum ReceiptReport {
             <div class="stat"><dt>Skipped for long gaps</dt><dd>\(energy.skippedGaps)</dd></div>
             <div class="stat"><dt>Skipped for missing power</dt><dd>\(energy.skippedMissing)</dd></div>
             <div class="stat"><dt>Maximum allowed gap</dt><dd>\(duration(energy.maxGapMs))</dd></div>
-          </dl>
+          </dl>\(coverageBreakdown)
         </section>
         <section class="pane" aria-labelledby="pressure">
           <h2 id="pressure">System memory pressure</h2>
@@ -133,7 +186,7 @@ public enum ReceiptReport {
           </dl>
           <p class="fine note">Unknown sensor readings stay unknown. Sampling can miss peaks and does not measure local hardware hotspots.</p>
         </section>
-        </div>
+        </div>\(sampleAvailability)
         <footer>
           <p>Portable, offline summary. No prompts, commands, paths, device names or absolute timestamps are included.</p>
           <p>Receipt schema 1. Energy is GPU watt-hours over measured intervals; this is not energy for the full machine or the individual task.</p>

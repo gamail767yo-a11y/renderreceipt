@@ -6,9 +6,7 @@
 
 RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the render window that your samples actually cover. It estimates **GPU sensor energy in watt-hours**, shows observed temperature and memory-pressure data, and keeps gaps visible. It does not collect sensors, start renders, control fans, or change macOS safeguards.
 
-[**View the synthetic receipt online — no installation**](https://gamail767yo-a11y.github.io/renderreceipt/).
-
-**[Download v0.2.0 (Linux x86-64 and macOS Apple Silicon)](https://github.com/gamail767yo-a11y/renderreceipt/releases/tag/v0.2.0)** · Includes verified SHA-256 files. Follow the release's checksum and extraction instructions, keep the resource bundle alongside the executable, then run `./render-receipt --demo` from the extracted directory. No Swift compiler is needed for these archives. macOS binary is not separately notarized; no Intel macOS or Windows binary is published.
+[**View the synthetic receipt online — no installation**](https://gamail767yo-a11y.github.io/renderreceipt/) · [**Download v0.2.0 (Linux x86-64 / macOS Apple Silicon)**](https://github.com/gamail767yo-a11y/renderreceipt/releases/tag/v0.2.0) · [Quickstart without Swift](#try-the-published-cli).
 
 **Example: one synthetic two-second capture, with and without an explicit temperature-quality cutoff.**
 
@@ -25,6 +23,47 @@ RenderReceipt reads a saved NDJSON or CSV capture and reports the part of the re
 **No-install demo:** [Download the source ZIP](https://github.com/gamail767yo-a11y/renderreceipt/archive/refs/heads/main.zip), unzip it, and open `evidence/temperature-screened.html` in a browser. No Swift, Mac, or sensor data required to view the bundled receipt.
 
 **Checked quickstart:** [GitHub Actions](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51008860337) passed `swift test` and the JSON/HTML demo commands on Linux and macOS runners. The fixture data is invented: it is not an Apple Silicon measurement and its cutoff is not a recommended device threshold.
+
+## Try the published CLI
+
+The **v0.2.0 release** contains tested prebuilt CLI archives. A Swift compiler is not needed. Keep the `RenderReceipt_RenderReceiptCLI.bundle` supplied in the archive alongside the executable; it contains the synthetic demo fixture.
+
+### Linux x86-64
+
+In a new empty directory, download the [Linux archive](https://github.com/gamail767yo-a11y/renderreceipt/releases/download/v0.2.0/renderreceipt-v0.2.0-linux-x86_64.tar.gz) and [SHA-256 file](https://github.com/gamail767yo-a11y/renderreceipt/releases/download/v0.2.0/renderreceipt-v0.2.0-linux-x86_64.tar.gz.sha256). Requires compatible Linux system libraries; the published archive is about 25 MB.
+
+```sh
+sha256sum -c renderreceipt-v0.2.0-linux-x86_64.tar.gz.sha256 && \
+  tar -xzf renderreceipt-v0.2.0-linux-x86_64.tar.gz && \
+  cd renderreceipt-v0.2.0-linux-x86_64 && \
+  ./render-receipt --demo
+```
+
+The [Linux release build](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51013241835) tested the extracted archive; the published bytes were separately verified on Linux.
+
+### macOS Apple Silicon (ARM64)
+
+In a new empty directory, download the [Apple Silicon archive](https://github.com/gamail767yo-a11y/renderreceipt/releases/download/v0.2.0/renderreceipt-v0.2.0-macos-arm64.tar.gz) and [SHA-256 file](https://github.com/gamail767yo-a11y/renderreceipt/releases/download/v0.2.0/renderreceipt-v0.2.0-macos-arm64.tar.gz.sha256).
+
+```sh
+shasum -a 256 -c renderreceipt-v0.2.0-macos-arm64.tar.gz.sha256 && \
+  tar -xzf renderreceipt-v0.2.0-macos-arm64.tar.gz && \
+  cd renderreceipt-v0.2.0-macos-arm64 && \
+  ./render-receipt --demo
+```
+
+The binary targets macOS 13 or newer, but the exact published archive was tested after extraction on [macOS 26 ARM64 CI](https://github.com/gamail767yo-a11y/renderreceipt/actions/runs/51145381231), not across every macOS version. It is not separately notarized. No Intel macOS, Linux ARM or Windows binary is included in this release.
+
+### Make a shareable synthetic report
+
+After the verified archive is extracted and the demo works, stay inside its directory and run:
+
+```sh
+./render-receipt --demo --output html > receipt-demo.html
+./render-receipt fixtures/temperature-sentinel.ndjson --gpu-temp-floor-c 10
+```
+
+Open the newly created `receipt-demo.html` in your browser. The second command reports two excluded temperatures, unknown peak GPU temperature, and unchanged measured-interval energy of about 0.0111 Wh over 2 seconds. These are invented readings, not a real GPU or a recommended temperature threshold. For your own capture, invoke the same executable with its local saved capture path. It never collects sensors or controls hardware.
 
 ## Try it from source
 
